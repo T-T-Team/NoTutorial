@@ -1,15 +1,15 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
 #issueTrackerURL = ""
-license = "Insert License Here"
+license = "All rights reserved"
 
 [[mods]]
 modId = "notutorial"
 version = "${version}"
 displayName = "No tutorial"
-authors = "Me!"
+authors = "Toma"
 description = '''
-This is an example description! Tell everyone what your mod is about!
+Disables minecraft ingame tutorials
 '''
 #logoFile = ""
 

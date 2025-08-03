@@ -1,5 +1,9 @@
+import net.darkhax.curseforgegradle.*
+
 plugins {
     id 'com.gradleup.shadow'
+    id 'net.darkhax.curseforgegradle' version "${cursegradle_plugin_version}"
+    id 'com.modrinth.minotaur' version "${modrinth_plugin_version}"
 }
 
 architectury {
@@ -50,3 +54,37 @@ shadowJar {
 remapJar {
     inputFile.set shadowJar.archiveFile
 }
+
+List versionList = compatible_mc_versions.split(",")
+tasks.register("curseforge", TaskPublishCurseForge) {
+    dependsOn(tasks.remapJar)
+    group = "publishing"
+    apiToken = CURSEFORGE_TOKEN
+    debugMode = debug_publish.toBoolean()
+
+    def artifact = upload(curseforge_project_id, tasks.remapJar.archiveFile)
+    artifact.changelogType = Constants.CHANGELOG_MARKDOWN
+    artifact.changelog = file("../CHANGELOG.md").exists() ? file("../CHANGELOG.md").text : "-- No changelog --"
+    artifact.releaseType = Constants.RELEASE_TYPE_RELEASE
+    artifact.displayName = "notutorial-fabric-${version}"
+    artifact.addModLoader("Fabric")
+    artifact.addEnvironment("Client")
+    artifact.addJavaVersion("Java 21")
+    versionList.each { gameVersion ->
+        artifact.addGameVersion(gameVersion)
+    }
+}
+
+modrinth {
+    token = MODRINTH_TOKEN
+    projectId = modrinth_project_id
+    uploadFile = remapJar
+    debugMode = debug_publish.toBoolean()
+    versionNumber = "${version}"
+    versionName = "notutorial-fabric-${version}"
+    versionType = "release"
+    gameVersions = versionList
+    changelog = file("../CHANGELOG.md").exists() ? file("../CHANGELOG.md").text : "-- No changelog --"
+    loaders = ["fabric"]
+}
+tasks.modrinth.dependsOn(tasks.remapJar)

@@ -3,23 +3,19 @@
   "id": "notutorial",
   "version": "${version}",
   "name": "No tutorial",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "description": "Disables minecraft ingame tutorials",
   "authors": [
-    "Me!"
+    "Toma"
   ],
   "contact": {
     "homepage": "https://fabricmc.net/",
     "sources": "https://github.com/FabricMC/fabric-example-mod"
   },
-  "license": "CC0-1.0",
-  "icon": "assets/notutorial/icon.png",
+  "license": "All rights reserved",
   "environment": "*",
   "entrypoints": {
-    "main": [
-      "dev.toma.notutorial.fabric.ExampleModFabric"
-    ],
     "client": [
-      "dev.toma.notutorial.fabric.client.ExampleModFabricClient"
+      "dev.toma.notutorial.fabric.NoTutorialFabric"
     ]
   },
   "mixins": [
@@ -27,11 +23,10 @@
   ],
   "depends": {
     "fabricloader": ">=0.17.0",
-    "minecraft": "~1.21.1",
+    "minecraft": ">=1.21.1",
     "java": ">=21",
     "fabric-api": "*"
   },
   "suggests": {
-    "another-mod": "*"
   }
 }
