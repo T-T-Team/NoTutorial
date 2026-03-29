@@ -1,31 +1,30 @@
 modLoader = "javafml"
 loaderVersion = "[4,)"
 issueTrackerURL = "https://github.com/T-T-Team/NoTutorial/issues"
-license = "All rights reserved"
+license = "${mod_license}"
 
 [[mods]]
-modId = "notutorial"
+modId = "${mod_id}"
 version = "${version}"
-displayName = "No tutorial"
-authors = "Toma"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
 description = '''
-Disables minecraft ingame tutorials
+${mod_description}
 '''
-#logoFile = ""
+
+[[mixins]]
+config = "notutorial.mixins.json"
 
 [[dependencies.notutorial]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.1,)"
+versionRange = "${neoforge_version_range}"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.notutorial]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.1,)"
+versionRange = "${minecraft_version_range}"
 ordering = "NONE"
 side = "BOTH"
-
-[[mixins]]
-config = "notutorial.mixins.json"

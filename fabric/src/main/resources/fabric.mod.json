@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
-  "id": "notutorial",
+  "id": "${mod_id}",
   "version": "${version}",
-  "name": "No tutorial",
-  "description": "Disables minecraft ingame tutorials",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
   "authors": [
-    "Toma"
+    "${mod_authors}"
   ],
   "contact": {
     "homepage": "https://www.curseforge.com/minecraft/mc-mods/disable-ingame-tutorial",
     "sources": "https://github.com/T-T-Team/NoTutorial",
     "issues": "https://github.com/T-T-Team/NoTutorial/issues"
   },
-  "license": "All rights reserved",
+  "license": "${mod_license}",
   "environment": "*",
   "entrypoints": {
     "client": [
@@ -23,10 +23,10 @@
     "notutorial.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.17.0",
-    "minecraft": ">=1.21.1",
-    "java": ">=21",
-    "fabric-api": "*"
+    "fabricloader": "${fabric_loader_version_range}",
+    "minecraft": ">=${minecraft_version}",
+    "java": ">=${java_version}",
+    "fabric-api": "${fabric_version_range}"
   },
   "suggests": {
   }

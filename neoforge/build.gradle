@@ -1,79 +1,88 @@
 import net.darkhax.curseforgegradle.*
 
+buildscript {
+    repositories {
+        mavenCentral()
+        maven {
+            url "https://plugins.gradle.org/m2/"
+        }
+        maven {
+            name = 'NeoForged'
+            url = 'https://maven.neoforged.net/releases'
+        }
+    }
+}
 plugins {
-    id 'com.gradleup.shadow'
+    id 'java-library'
+    id 'idea'
+    id 'java'
+    id 'net.neoforged.gradle.userdev' version "${neogradle_version}"
+    id 'maven-publish'
     id 'net.darkhax.curseforgegradle' version "${cursegradle_plugin_version}"
     id 'com.modrinth.minotaur' version "${modrinth_plugin_version}"
 }
 
-architectury {
-    platformSetupLoomIde()
-    neoForge()
+base {
+    archivesName = "${project.mod_id}-neoforge-${project.minecraft_version}"
 }
 
-configurations {
-    common {
-        canBeResolved = true
-        canBeConsumed = false
+runs {
+    configureEach {
+        systemProperty 'forge.logging.console.level', 'debug'
+        modSource project.sourceSets.main
     }
-    compileClasspath.extendsFrom common
-    runtimeClasspath.extendsFrom common
-    developmentNeoForge.extendsFrom common
 
-    // Files in this configuration will be bundled into your mod using the Shadow plugin.
-    // Don't use the `shadow` configuration from the plugin itself as it's meant for excluding files.
-    shadowBundle {
-        canBeResolved = true
-        canBeConsumed = false
+    client {
+        workingDirectory project.file('run/client')
+    }
+
+    server {
+        workingDirectory project.file('run/server')
     }
 }
 
-repositories {
-    maven {
-        name = 'NeoForged'
-        url = 'https://maven.neoforged.net/releases'
-    }
-}
+sourceSets.main.resources.srcDir 'src/generated/resources'
 
 dependencies {
-    neoForge "net.neoforged:neoforge:$rootProject.neoforge_version"
-
-    common(project(path: ':common', configuration: 'namedElements')) { transitive false }
-    shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
+    implementation "net.neoforged:neoforge:${project.neoforge_version}"
+    compileOnly project(":common")
 }
 
 processResources {
-    inputs.property 'version', project.version
+    from project(":common").sourceSets.main.resources
+}
 
-    filesMatching('META-INF/neoforge.mods.toml') {
-        expand version: project.version
+jar {
+    manifest {
+        attributes([
+                "Specification-Title"     : "${mod_name}",
+                "Specification-Vendor"    : "${mod_authors}",
+                "Specification-Version"   : project.jar.archiveVersion,
+                "Implementation-Title"    : "${mod_name}",
+                "Implementation-Version"  : project.jar.archiveVersion,
+                "Implementation-Vendor"   : "${mod_authors}",
+                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
     }
-}
 
-shadowJar {
-    configurations = [project.configurations.shadowBundle]
-    archiveClassifier = 'dev-shadow'
-}
-
-remapJar {
-    inputFile.set shadowJar.archiveFile
+    exclude("${mod_id}.accesswidener")
 }
 
 List versionList = compatible_mc_versions.split(",")
 tasks.register("curseforge", TaskPublishCurseForge) {
-    dependsOn(tasks.remapJar)
+    dependsOn(tasks.jar)
     group = "publishing"
     apiToken = CURSEFORGE_TOKEN
     debugMode = debug_publish.toBoolean()
 
-    def artifact = upload(curseforge_project_id, tasks.remapJar.archiveFile)
+    def artifact = upload(curseforge_project_id, tasks.jar.archiveFile)
     artifact.changelogType = Constants.CHANGELOG_MARKDOWN
     artifact.changelog = file("../CHANGELOG.md").exists() ? file("../CHANGELOG.md").text : "-- No changelog --"
     artifact.releaseType = Constants.RELEASE_TYPE_RELEASE
     artifact.displayName = "notutorial-neoforge-${version}"
     artifact.addModLoader("NeoForge")
     artifact.addEnvironment("Client")
-    artifact.addJavaVersion("Java 21")
+    artifact.addJavaVersion("Java 25")
     versionList.each { gameVersion ->
         artifact.addGameVersion(gameVersion)
     }
@@ -82,7 +91,7 @@ tasks.register("curseforge", TaskPublishCurseForge) {
 modrinth {
     token = MODRINTH_TOKEN
     projectId = modrinth_project_id
-    uploadFile = remapJar
+    uploadFile = jar
     debugMode = debug_publish.toBoolean()
     versionNumber = "${version}"
     versionName = "notutorial-neoforge-${version}"
@@ -91,4 +100,4 @@ modrinth {
     changelog = file("../CHANGELOG.md").exists() ? file("../CHANGELOG.md").text : "-- No changelog --"
     loaders = ["neoforge"]
 }
-tasks.modrinth.dependsOn(tasks.remapJar)
+tasks.modrinth.dependsOn(tasks.jar)
