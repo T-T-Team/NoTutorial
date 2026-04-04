@@ -4,10 +4,6 @@ plugins {
     id 'maven-publish'
 }
 
-base {
-    archivesName = "${project.mod_id}-common-${project.minecraft_version}"
-}
-
 minecraft {
     version("${minecraft_version}")
 
@@ -18,6 +14,10 @@ minecraft {
 
     runs {
     }
+}
+
+jar {
+    archiveFileName = "${mod_id}-common-${project.version}.jar"
 }
 
 dependencies {
