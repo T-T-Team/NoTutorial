@@ -13,7 +13,7 @@
     "issues": "https://github.com/T-T-Team/NoTutorial/issues"
   },
   "license": "${mod_license}",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
     "client": [
       "dev.toma.notutorial.fabric.NoTutorialFabric"
@@ -24,7 +24,7 @@
   ],
   "depends": {
     "fabricloader": "${fabric_loader_version_range}",
-    "minecraft": ">=${minecraft_version}",
+    "minecraft": ">=${fabric_mc_version_range}",
     "java": ">=${java_version}",
     "fabric-api": "${fabric_version_range}"
   },
