@@ -31,10 +31,6 @@ loom {
         accessWidenerPath.set(accessWidenerFile)
     }
 
-    mixin {
-        defaultRefmapName.set("${mod_id}.refmap.json")
-    }
-
     runs {
         client {
             client()
@@ -109,8 +105,3 @@ modrinth {
     loaders = ["fabric"]
 }
 tasks.modrinth.dependsOn(tasks.jar)
-
-// so gradle does not yell about no tests
-tasks.named('test') {
-    enabled = false
-}

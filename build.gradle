@@ -81,6 +81,11 @@ subprojects {
         it.options.encoding = "UTF-8"
         it.options.getRelease().set(project.java_version.toInteger())
     }
+
+    // so gradle does not yell about no tests
+    tasks.named('test') {
+        enabled = false
+    }
 }
 
 task uploadToCurseForge(dependsOn: [':fabric:curseforge', ':neoforge:curseforge']) {
